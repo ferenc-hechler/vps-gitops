@@ -20,6 +20,12 @@ fi
 # Bare-Repo ermitteln (Hook laeuft mit cwd = Git_DIR)
 git_dir="$(pwd)"
 
+# Auto-erzeugte Repos sind "empty" (kein HEAD/objects): vollstaendig initialisieren,
+# damit Checkout und Folge-Pushes funktionieren.
+if [ ! -e "$git_dir/HEAD" ]; then
+    git --git-dir="$git_dir" init --quiet 2>/dev/null || true
+fi
+
 # Falls das Repo einen Working Tree hat (durch frueheren Checkout), darf der
 # aktuelle Branch direkt per Push aktualisiert werden.
 git --git-dir="$git_dir" config receive.denyCurrentBranch updateInstead 2>/dev/null || true

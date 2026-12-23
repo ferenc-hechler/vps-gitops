@@ -1,0 +1,28 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: git-http
+  namespace: git
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-production  
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  tls:
+    - secretName: hegit-ssl
+      hosts:
+      - hegit.vps-2.calcbox.de
+  rules:
+    - host: hegit.vps-2.calcbox.de
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: git-http
+                port:
+                  name: http

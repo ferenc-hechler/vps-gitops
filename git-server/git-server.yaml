@@ -1,0 +1,78 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: git-data
+  namespace: hegit
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: git-http
+  namespace: hegit
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: git-http
+  template:
+    metadata:
+      labels:
+        app: git-http
+    spec:
+      initContainers:
+        - name: init-repo
+          image: feridock/git-http-server:1.0
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              if [ ! -d /srv/git/gitops.git ]; then
+                git init --bare --initial-branch=main /srv/git/gitops.git
+                git --git-dir=/srv/git/gitops.git config http.receivepack true
+              fi
+              chown -R www-data:www-data /srv/git
+          volumeMounts:
+            - name: git-data
+              mountPath: /srv/git
+      containers:
+        - name: git-http
+          image: feridock/git-http-server:1.0
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: git-data
+              mountPath: /srv/git
+            - name: htpasswd
+              mountPath: /etc/nginx/auth
+              readOnly: true
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+      volumes:
+        - name: git-data
+          persistentVolumeClaim:
+            claimName: git-data
+        - name: htpasswd
+          secret:
+            secretName: git-htpasswd
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: git-http
+  namespace: hegit
+spec:
+  selector:
+    app: git-http
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

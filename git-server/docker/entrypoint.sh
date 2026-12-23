@@ -12,4 +12,8 @@ spawn-fcgi \
   -F 1 \
   -- /usr/sbin/fcgiwrap
 
+# Git-Hooks global registrieren: fuer jedes Bare-Repo unter /srv/git wird der
+# zentrale post-receive Hook verwendet (gilt auch fuer Repos, die per Push neu angelegt werden).
+git config --system core.hooksPath /usr/local/share/git-hooks
+
 exec nginx -g 'daemon off;'

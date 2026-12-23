@@ -6,7 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod 0755 /entrypoint.sh
+COPY post-receive-create.sh /usr/local/share/git-hooks/post-receive
+RUN chmod 0755 /entrypoint.sh /usr/local/share/git-hooks/post-receive
 
 EXPOSE 8080
 ENTRYPOINT ["/entrypoint.sh"]

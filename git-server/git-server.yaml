@@ -30,6 +30,7 @@ spec:
       initContainers:
         - name: init-repo
           image: feridock/git-http-server:1.0
+          imagePullPolicy: Always
           command: ["/bin/sh", "-c"]
           args:
             - |
@@ -45,6 +46,7 @@ spec:
       containers:
         - name: git-http
           image: feridock/git-http-server:1.0
+          imagePullPolicy: Always
           ports:
             - containerPort: 8080
           volumeMounts:
